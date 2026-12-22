@@ -1,8 +1,9 @@
 /**
- * Full E2E Live Test — SAHL (سهل)
- * Covers: SAHL identity/CSS verification, all routes + 404, console/pageerror checks,
- * admin login, add property + sale/rent toggle + multi-image upload, property detail,
- * catalog list, admin dashboard KPIs, new user signup, and profile update.
+ * Full E2E Live Test — SAHL (سهل) Phase 1 + Phase 2
+ * Covers: SAHL visual identity, routes & 404, auth/property CRUD, image upload,
+ * student services portal & ride Max Price Cap validation, floating AI assistant
+ * search cards + chat-to-complaint ticket sync, Admin AI scoring/alerts/triage,
+ * Demo Reset button, and strict zero console/pageerror/4xx/5xx monitoring.
  */
 
 import fs from "node:fs";
@@ -76,16 +77,16 @@ async function runAll() {
   attachMonitors(page, "admin");
 
   console.log("\n═══════════════════════════════════════════");
-  console.log("  SAHL (سهل) - E2E Live Test Suite");
+  console.log("  SAHL (سهل) - E2E Live Test Suite (Phase 2)");
   console.log("═══════════════════════════════════════════\n");
 
   try {
     // -----------------------------------------
     // TEST 0: SAHL branding, design tokens & routes
     // -----------------------------------------
-    console.log("[0/8] التحقق من هوية SAHL البصرية والمسارات");
+    console.log("[0/10] التحقق من هوية SAHL البصرية والمسارات");
     const homeRes = await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(800);
     test("الصفحة الرئيسية تستجيب بحالة 200", homeRes?.status() === 200);
     const title = await page.title();
     test("عنوان الصفحة يحتوي على SAHL", title.includes("SAHL"), title);
@@ -115,7 +116,7 @@ async function runAll() {
       themeCheck.bodyText.includes("شقة مفروشة قرب جامعة القاهرة"),
     );
 
-    const routeChecks = ["/properties", "/properties?type=apartment", "/auth"];
+    const routeChecks = ["/properties", "/properties?type=apartment", "/services", "/auth"];
     for (const r of routeChecks) {
       const res = await page.goto(`${BASE}${r}`, { waitUntil: "networkidle" });
       test(`المسار ${r} يستجيب بحالة 200`, res?.status() === 200, String(res?.status()));
@@ -123,30 +124,106 @@ async function runAll() {
 
     expect404 = true;
     await page.goto(`${BASE}/nonexistent-sahl-route`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     expect404 = false;
     const notFoundText = (await page.locator("body").textContent()) ?? "";
     test("ظهور صفحة 404 العربية للمسار غير الموجود", notFoundText.includes("الصفحة غير موجودة"));
 
     // -----------------------------------------
-    // TEST 1: Login as admin
+    // TEST 1: Services portal + Ride Max Price Cap Validation
     // -----------------------------------------
-    console.log("\n[1/8] تسجيل الدخول بحساب الأدمن");
-    await page.goto(`${BASE}/auth`, { waitUntil: "networkidle" });
+    console.log("\n[1/10] اختبار الخدمات الطلابية وفرض الحد الأقصى لسعر الرحلات");
+    await page.goto(`${BASE}/services`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(800);
+    await page.click('[data-testid="services-add-btn"]');
+    await page.waitForSelector('[data-testid="ride-distance-input"]');
+
+    await page.fill('input[placeholder="عنوان الرحلة"]', "رحلة اختبار سقف السعر");
+    await page.fill('input[placeholder="اسم السائق"]', "كريم اختبار");
+    await page.fill('input[placeholder="رقم الهاتف"]', "01012345678");
+    await page.fill('input[placeholder="من"]', "المهندسين");
+    await page.fill('input[placeholder="إلى"]', "جامعة القاهرة");
+    await page.fill('input[placeholder="نوع السيارة"]', "تويوتا كورولا");
+    await page.fill('[data-testid="ride-distance-input"]', "20");
+    await page.fill('[data-testid="ride-price-input"]', "300");
+    await page.click('[data-testid="ride-submit-btn"]');
+    await page.waitForTimeout(400);
+    test(
+      "منع تجاوز الحد الأقصى لسعر الرحلة (300 ج.م لمسافة 20 كم)",
+      await page.locator('[data-testid="ride-price-error"]').isVisible(),
+    );
+
+    await page.fill('[data-testid="ride-price-input"]', "55");
+    await page.click('[data-testid="ride-submit-btn"]');
     await page.waitForTimeout(1000);
+    const ridesBody = (await page.locator("body").textContent()) ?? "";
+    test(
+      "نشر الرحلة بعد الالتزام بالحد الأقصى (55 ج.م)",
+      ridesBody.includes("رحلة اختبار سقف السعر"),
+    );
+
+    // Open ride detail page
+    await page.click('a:has-text("رحلة اختبار سقف السعر")');
+    await page.waitForTimeout(800);
+    test(
+      "فتح صفحة تفاصيل الرحلة بنجاح",
+      page.url().includes("/services/ride/") &&
+        ((await page.locator("body").textContent()) ?? "").includes("ضمن الحد الأقصى العادل"),
+    );
+
+    // -----------------------------------------
+    // TEST 2: Student AI Assistant search + clickable card
+    // -----------------------------------------
+    console.log("\n[2/10] اختبار المساعد الشخصي للطالب (بحث + بطاقة قابلة للضغط)");
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(600);
+    await page.click('[data-testid="ai-chat-toggle"]');
+    await page.waitForSelector('[data-testid="ai-chat-panel"]');
+    await page.fill('[data-testid="ai-chat-input"]', "شقة للإيجار في الدقي أقل من 10000");
+    await page.click('[data-testid="ai-chat-send"]');
+    await page.waitForSelector('[data-testid="ai-result-card"]', { timeout: 6000 });
+    const cardCount = await page.locator('[data-testid="ai-result-card"]').count();
+    test("عرض بطاقات نتائج من البحث المحلي داخل الشات", cardCount >= 1, String(cardCount));
+    await page.locator('[data-testid="ai-result-card"]').first().click();
+    await page.waitForTimeout(1000);
+    test("الضغط على بطاقة المساعد يفتح صفحة التفاصيل", page.url().includes("/properties/"));
+
+    // -----------------------------------------
+    // TEST 3: Student AI Assistant complaint ticket flow
+    // -----------------------------------------
+    console.log("\n[3/10] اختبار تحويل شكوى الطالب من الشات إلى تذكرة");
+    await page.click('[data-testid="ai-chat-toggle"]');
+    await page.waitForSelector('[data-testid="ai-chat-panel"]');
+    await page.fill(
+      '[data-testid="ai-chat-input"]',
+      "عندي شكوى بخصوص سائق طلب سعر أعلى من المتفق عليه",
+    );
+    await page.click('[data-testid="ai-chat-send"]');
+    await page.waitForSelector('[data-testid="ai-complaint-created"]', { timeout: 6000 });
+    test(
+      "تأكيد إنشاء تذكرة الشكوى داخل الشات",
+      await page.locator('[data-testid="ai-complaint-created"]').isVisible(),
+    );
+
+    // -----------------------------------------
+    // TEST 4: Login as admin
+    // -----------------------------------------
+    console.log("\n[4/10] تسجيل الدخول بحساب الأدمن");
+    await page.goto(`${BASE}/auth`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(800);
     await page.fill('input[type="email"]', "admin@test.com");
     await page.fill('input[type="password"]', "admin123");
     await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(1800);
     const headerText = (await page.locator("header").textContent()) ?? "";
     test("تسجيل الدخول كأدمن — ظهور المشرف العام في الهيدر", headerText.includes("المشرف العام"));
 
     // -----------------------------------------
-    // TEST 2: Add property with toggle + upload
+    // TEST 5: Add property with toggle + upload
     // -----------------------------------------
-    console.log("\n[2/8] إضافة عقار جديد — اختبار الـ Toggle والرفع");
+    console.log("\n[5/10] إضافة عقار جديد — اختبار الـ Toggle والرفع");
     await page.goto(`${BASE}/add-property`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(800);
     await page.waitForSelector('h1:has-text("أضف عقاراً")');
 
     await page.fill('input[placeholder="مثال: شقة 3 غرف بإطلالة رائعة"]', PROP_TITLE);
@@ -159,7 +236,7 @@ async function runAll() {
     test("التبويب الافتراضي: للبيع (bg-primary)", cls.includes("bg-primary"));
 
     await rentBtn.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
     test(
       "ظهور حقل الإيجار الشهري بعد Toggle",
       await page.locator('input[placeholder="مثال: 15000"]').isVisible(),
@@ -168,7 +245,7 @@ async function runAll() {
     test("تبويب الإيجار نشط بعد الضغط", cls.includes("bg-primary"));
 
     await saleBtn.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
     test(
       "العودة إلى وضع البيع",
       await page.locator('input[placeholder="مثال: 2500000"]').isVisible(),
@@ -195,7 +272,7 @@ async function runAll() {
       { name: "test1.png", mimeType: "image/png", buffer: fakeImg },
       { name: "test2.png", mimeType: "image/png", buffer: fakeImg },
     ]);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     test("ظهور معاينة الصور المرفوعة", await page.locator('img[alt=""]').first().isVisible());
 
     await page.click('button[type="submit"]');
@@ -208,52 +285,91 @@ async function runAll() {
     }
 
     // -----------------------------------------
-    // TEST 3: Missing property ID returns not found state
+    // TEST 6: Missing property ID & Catalog check
     // -----------------------------------------
-    console.log("\n[3/8] التحقق من صفحة العقار غير الموجود");
+    console.log("\n[6/10] التحقق من صفحة العقار غير الموجود وكتالوج العقارات");
     await page.goto(`${BASE}/properties/does-not-exist-id`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(800);
-    const missingPropBody = (await page.locator("body").textContent()) ?? "";
+    await page.waitForTimeout(700);
     test(
       "معرف عقار غير موجود يعرض رسالة العقار غير موجود",
-      missingPropBody.includes("العقار غير موجود"),
+      ((await page.locator("body").textContent()) ?? "").includes("العقار غير موجود"),
     );
 
-    // -----------------------------------------
-    // TEST 4: Properties list
-    // -----------------------------------------
-    console.log("\n[4/8] التحقق من صفحة العقارات");
     await page.goto(`${BASE}/properties`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1000);
     const propsBody = (await page.locator("body").textContent()) ?? "";
     test("ظهور العقار الجديد في القائمة", propsBody.includes(PROP_TITLE));
     test("ظهور السعر (ج.م) في القائمة", propsBody.includes("ج.م"));
 
     // -----------------------------------------
-    // TEST 5: Admin dashboard
+    // TEST 7: Admin Dashboard + AI Insights + Chat Complaint Management + Reset
     // -----------------------------------------
-    console.log("\n[5/8] فحص لوحة التحكم والإحصائيات");
+    console.log("\n[7/10] فحص لوحة التحكم وذكاء الإدارة والشكاوى وإعادة الضبط");
     await page.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(1400);
     const adminBody = (await page.locator("body").textContent()) ?? "";
-    const adminStatTests = [
+    for (const label of [
       "لوحة التحكم",
       "إجمالي المستخدمين",
       "إجمالي العقارات",
       "إجمالي الزيارات",
       "زيارات اليوم",
-    ];
-    for (const label of adminStatTests) {
+    ]) {
       test(`ظهور بطاقة: ${label}`, adminBody.includes(label));
     }
     test("ظهور العقار في قائمة الإدارة", adminBody.includes(PROP_TITLE));
     test("ظهور المشرف العام", await page.locator("text=المشرف العام").first().isVisible());
     test("ظهور شارة مشرف", await page.locator("text=مشرف").first().isVisible());
 
+    test(
+      "ظهور تقييم AI للعقارات",
+      (await page.locator('[data-testid="ai-property-score"]').count()) >= 1,
+    );
+    test(
+      "ظهور تنبيه AI للرحلة التي تتجاوز الحد الأقصى",
+      (await page.locator('[data-testid="ai-ride-anomaly"]').count()) >= 1,
+    );
+    test(
+      "فرز طلبات التوثيق التلقائي (سليم + يحتاج مراجعة بشرية)",
+      adminBody.includes("سليم") && adminBody.includes("يحتاج مراجعة بشرية"),
+    );
+
+    const complaintsTable = page.locator('[data-testid="admin-complaints-table"]');
+    const complaintsText = (await complaintsTable.textContent()) ?? "";
+    test(
+      "ظهور شكوى الشات داخل جدول الشكاوى في الإدارة",
+      complaintsText.includes("سائق طلب سعر أعلى"),
+    );
+
+    // Update first complaint status to resolved & delete it
+    await complaintsTable.locator("select").first().selectOption("resolved");
+    await page.waitForTimeout(500);
+    const countBeforeDelete = await complaintsTable
+      .locator('[data-testid="delete-complaint-btn"]')
+      .count();
+    await complaintsTable.locator('[data-testid="delete-complaint-btn"]').first().click();
+    await page.waitForTimeout(700);
+    const countAfterDelete = await complaintsTable
+      .locator('[data-testid="delete-complaint-btn"]')
+      .count();
+    test("تغيير حالة الشكوى وحذفها من لوحة الإدارة", countAfterDelete === countBeforeDelete - 1);
+
+    await page.screenshot({ path: "/tmp/e2e-admin-ai.png", fullPage: true });
+
+    // Test Reset Demo Data button
+    await page.click('[data-testid="reset-demo-btn"]');
+    await page.waitForTimeout(1200);
+    const afterResetBody = (await page.locator("body").textContent()) ?? "";
+    test(
+      "إعادة ضبط البيانات التجريبية تزيل عقار الاختبار وتعيد البيانات الأصلية",
+      !afterResetBody.includes(PROP_TITLE) &&
+        afterResetBody.includes("شقة مفروشة قرب جامعة القاهرة"),
+    );
+
     // -----------------------------------------
-    // TEST 6: Sign up new user (fresh context)
+    // TEST 8: Sign up & Profile page
     // -----------------------------------------
-    console.log("\n[6/8] تسجيل مستخدم جديد");
+    console.log("\n[8/10] تسجيل مستخدم جديد واختبار الملف الشخصي");
     const userCtx = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       locale: "ar-EG",
@@ -261,24 +377,19 @@ async function runAll() {
     const page2 = await userCtx.newPage();
     attachMonitors(page2, "user");
     await page2.goto(`${BASE}/auth`, { waitUntil: "networkidle" });
-    await page2.waitForTimeout(800);
+    await page2.waitForTimeout(600);
     await page2.click('button:has-text("أنشئ حساباً")');
-    await page2.waitForTimeout(400);
-    await page2.waitForSelector('input[placeholder="الاسم بالكامل"]');
+    await page2.waitForTimeout(300);
     await page2.fill('input[placeholder="الاسم بالكامل"]', "مستخدم اختبار");
     await page2.fill('input[placeholder="رقم التليفون"]', "01000000000");
     await page2.fill('input[type="email"]', "test-e2e@test.com");
     await page2.fill('input[type="password"]', "password123");
     await page2.click('button[type="submit"]');
-    await page2.waitForTimeout(2000);
+    await page2.waitForTimeout(1600);
     test("تسجيل مستخدم جديد والعودة للرئيسية", page2.url() === `${BASE}/`, page2.url());
 
-    // -----------------------------------------
-    // TEST 7: Profile page
-    // -----------------------------------------
-    console.log("\n[7/8] اختبار الملف الشخصي");
     await page2.goto(`${BASE}/profile`, { waitUntil: "networkidle" });
-    await page2.waitForTimeout(1000);
+    await page2.waitForTimeout(800);
     test(
       "ظهور صفحة الملف الشخصي",
       ((await page2.locator("body").textContent()) ?? "").includes("الملف الشخصي"),
@@ -286,14 +397,14 @@ async function runAll() {
 
     await page2.fill('input[placeholder="الاسم بالكامل"]', "مستخدم اختبار (محدّث)");
     await page2.click('button[type="submit"]');
-    await page2.waitForTimeout(1200);
+    await page2.waitForTimeout(1000);
     test(
       "حفظ التغييرات",
       ((await page2.locator("body").textContent()) ?? "").includes("تم حفظ التغييرات"),
     );
 
     await page2.goto(`${BASE}/`, { waitUntil: "networkidle" });
-    await page2.waitForTimeout(1000);
+    await page2.waitForTimeout(800);
     test(
       "الاسم المحدّث في الصفحة الرئيسية",
       ((await page2.locator("header").textContent()) ?? "").includes("محدّث"),
@@ -301,9 +412,9 @@ async function runAll() {
     await userCtx.close();
 
     // -----------------------------------------
-    // TEST 8: Runtime errors check
+    // TEST 9: Runtime errors check
     // -----------------------------------------
-    console.log("\n[8/8] فحص أخطاء Console و Page Errors والاستجابات غير المتوقعة (4xx/5xx)");
+    console.log("\n[9/10] فحص أخطاء Console و Page Errors والاستجابات غير المتوقعة");
     test("لا توجد أخطاء في Console", consoleErrors.length === 0, consoleErrors.join(" | "));
     test("لا توجد استثناءات Page Errors", pageErrors.length === 0, pageErrors.join(" | "));
     test(
@@ -313,9 +424,9 @@ async function runAll() {
     );
 
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(600);
     await page.screenshot({ path: "/tmp/e2e-final-result.png", fullPage: true });
-    console.log("\n📸 /tmp/e2e-final-result.png");
+    console.log("\n📸 /tmp/e2e-final-result.png & /tmp/e2e-admin-ai.png");
   } catch (err) {
     failed++;
     console.log(`\n⚠️ ${err.message}`);
@@ -327,7 +438,7 @@ async function runAll() {
   }
 
   console.log("\n═══════════════════════════════════════════");
-  console.log("  النتائج النهائية — SAHL (سهل)");
+  console.log("  النتائج النهائية — SAHL (سهل) Phase 2");
   console.log("═══════════════════════════════════════════");
   console.log(`  ✅ نجح: ${passed}`);
   console.log(`  ❌ فشل: ${failed}`);
