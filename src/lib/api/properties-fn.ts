@@ -39,6 +39,8 @@ function sortImages(images: PropertyImageRecord[], propertyId: string): Property
     .sort((a, b) => a.display_order - b.display_order);
 }
 
+// TODO: استبدال استعلامات db المحلية بـ Supabase client عند الانتقال للإنتاج.
+// جلب قائمة العقارات مع ترتيب المميز والأحدث أولاً وإرفاق الصور.
 export const listProperties = createServerFn({ method: "GET" }).handler(async () => {
   const data = db.load();
   const items: PropertyRecord[] = [...data.properties]
