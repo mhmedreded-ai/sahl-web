@@ -53,6 +53,9 @@ export function SiteFooter() {
               >
                 مكاتب إدارية
               </Link>
+              <Link to="/services" className="py-0.5 font-semibold text-[#56c9b8] hover:underline">
+                الخدمات الطلابية والمواصلات
+              </Link>
             </div>
           </div>
 

@@ -172,6 +172,12 @@ function Index() {
                 <PlusCircle className="h-4 w-4 text-[#07998e]" />
                 أضف إعلانك مجاناً
               </Link>
+              <Link
+                to="/services"
+                className="inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#dce8e5] bg-[#e9f7f4] px-5 py-3.5 text-sm font-semibold text-[#078d83] transition-colors hover:bg-[#d7efea]"
+              >
+                الخدمات الطلابية
+              </Link>
             </div>
 
             {/* Integrated Search Form */}

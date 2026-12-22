@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { SahlBrand } from "@/components/SahlBrand";
 import { toast } from "sonner";
-import { Building2, Home, LogOut, Menu, PlusCircle, Shield, User, X } from "lucide-react";
+import { Building2, Home, LogOut, Menu, PlusCircle, Shield, Sparkles, User, X } from "lucide-react";
 
 const navLinkBase =
   "flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#536a75] transition-colors hover:bg-[#e9f7f4] hover:text-[#078d83]";
@@ -38,6 +38,10 @@ export function SiteHeader() {
           <Link to="/properties" className={navLinkBase} activeProps={{ className: navLinkActive }}>
             <Building2 className="h-[17px] w-[17px]" />
             العقارات والسكن
+          </Link>
+          <Link to="/services" className={navLinkBase} activeProps={{ className: navLinkActive }}>
+            <Sparkles className="h-[17px] w-[17px]" />
+            الخدمات الطلابية
           </Link>
           {user && (
             <Link
@@ -157,6 +161,15 @@ export function SiteHeader() {
             >
               <Building2 className="h-4 w-4" />
               العقارات والسكن
+            </Link>
+            <Link
+              to="/services"
+              onClick={() => setOpen(false)}
+              className={navLinkBase}
+              activeProps={{ className: navLinkActive }}
+            >
+              <Sparkles className="h-4 w-4" />
+              الخدمات الطلابية
             </Link>
             {user ? (
               <>
