@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { SahlBrand } from "@/components/SahlBrand";
+import { StudentAssistantWidget } from "@/components/StudentAssistantWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { trackVisit } from "@/lib/api/properties-fn";
@@ -161,6 +162,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <StudentAssistantWidget />
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
