@@ -1,0 +1,134 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sahl-navy: var(--sahl-navy);
+  --color-sahl-navy-deep: var(--sahl-navy-deep);
+  --color-sahl-brand: var(--sahl-brand);
+  --color-sahl-mint: var(--sahl-mint);
+  --color-sahl-ink: var(--sahl-ink);
+  --color-sahl-teal-hover: var(--sahl-teal-hover);
+  --color-sahl-teal-active: var(--sahl-teal-active);
+  --color-sahl-tint: var(--sahl-tint);
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* SAHL Brand Tokens (extracted from SAHL-FullStack) */
+  --sahl-navy: #12384c;
+  --sahl-navy-deep: #0d2b3c;
+  --sahl-brand: #0d9d91;
+  --sahl-teal: #07998e;
+  --sahl-teal-hover: #087e77;
+  --sahl-teal-active: #078d83;
+  --sahl-teal-icon: #078e84;
+  --sahl-mint: #56c9b8;
+  --sahl-tint: #e9f7f4;
+  --sahl-tint-icon: #e6f6f2;
+  --sahl-circle: #d7efea;
+  --sahl-ink: #173246;
+  --sahl-heading: #17394b;
+  --sahl-muted: #6b8089;
+  --sahl-border-header: #e9efed;
+  --sahl-border-card: #e4eeeb;
+  --sahl-border-input: #dce8e5;
+
+  /* Semantic UI Tokens mapped to SAHL Palette */
+  --background: #f7faf9;
+  --foreground: #173246;
+  --card: #ffffff;
+  --card-foreground: #173246;
+  --popover: #ffffff;
+  --popover-foreground: #173246;
+  --primary: #07998e;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f7f4;
+  --secondary-foreground: #17394b;
+  --muted: #edf4f2;
+  --muted-foreground: #6b8089;
+  --accent: #e6f6f2;
+  --accent-foreground: #078d83;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e4eeeb;
+  --input: #dce8e5;
+  --ring: #07998e;
+
+  /* SAHL Gradients & Shadows */
+  --gradient-sahl-hero: linear-gradient(115deg, #f7fbfa 0%, #edf7f5 100%);
+  --gradient-sahl-navy: linear-gradient(135deg, #12384c 0%, #0d2b3c 100%);
+  --shadow-sahl-hero: 0 22px 70px rgba(22, 76, 75, 0.13);
+  --shadow-sahl-float: 0 12px 40px rgba(20, 54, 74, 0.1);
+  --shadow-sahl-card: 0 15px 40px rgba(23, 57, 75, 0.08);
+  --shadow-sahl-auth: 0 15px 50px rgba(23, 57, 75, 0.06);
+}
+
+.dark {
+  --background: #0d2b3c;
+  --foreground: #f7faf9;
+  --card: #12384c;
+  --card-foreground: #f7faf9;
+  --popover: #12384c;
+  --popover-foreground: #f7faf9;
+  --primary: #56c9b8;
+  --primary-foreground: #0d2b3c;
+  --secondary: #1b465c;
+  --secondary-foreground: #f7faf9;
+  --muted: #1b465c;
+  --muted-foreground: #b6c9cd;
+  --accent: #1b465c;
+  --accent-foreground: #56c9b8;
+  --border: #365160;
+  --input: #4d7180;
+  --ring: #56c9b8;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    direction: rtl;
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+  body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+}
