@@ -260,7 +260,7 @@ function AdminPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold tracking-[0.14em] text-[#07998e]">SAHL ADMIN</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#12384c] px-2.5 py-0.5 text-[11px] font-semibold text-[#56c9b8]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#12384c] px-2.5 py-0.5 text-[11px] font-semibold text-[#56c9b8] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]">
                 <Bot className="h-3 w-3" />
                 AI Engine: {ai?.modeLabel ?? "Mock Mode (Local)"}
               </span>
@@ -293,7 +293,7 @@ function AdminPage() {
             </Link>
             <Link
               to="/"
-              className="rounded-[10px] bg-[#12384c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2b3c]"
+              className="rounded-[10px] bg-[#12384c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2b3c] dark:bg-[#0d9d91] dark:hover:bg-[#07998e]"
             >
               الرئيسية
             </Link>
@@ -365,7 +365,7 @@ function AdminPage() {
                         </span>
                       )}
                       {prop.is_featured && (
-                        <span className="rounded-full bg-[#12384c] px-2.5 py-0.5 text-xs font-bold text-white">
+                        <span className="rounded-full bg-[#12384c] px-2.5 py-0.5 text-xs font-bold text-white dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]">
                           مفعل
                         </span>
                       )}
@@ -393,7 +393,7 @@ function AdminPage() {
                         }}
                         className={`rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           prop.is_featured
-                            ? "border-[#12384c] bg-[#12384c]/10 text-[#12384c]"
+                            ? "border-[#12384c] bg-[#12384c]/10 text-[#12384c] dark:border-[#56c9b8] dark:bg-[#56c9b8]/15 dark:text-[#56c9b8]"
                             : "border-[#dce8e5] bg-white text-[#536a75] hover:bg-[#e9f7f4]"
                         }`}
                       >
@@ -450,7 +450,7 @@ function AdminPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           data-testid="ai-property-score"
-                          className="rounded-full bg-[#12384c] px-2.5 py-0.5 font-bold text-[#56c9b8]"
+                          className="rounded-full bg-[#12384c] px-2.5 py-0.5 font-bold text-[#56c9b8] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]"
                         >
                           تقييم AI: {evaluation.score}/100 ({evaluation.grade})
                         </span>
@@ -725,7 +725,7 @@ function AdminPage() {
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             c.source === "ai_chat"
-                              ? "bg-[#12384c] text-[#56c9b8]"
+                              ? "bg-[#12384c] text-[#56c9b8] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]"
                               : "bg-[#e6f6f2] text-[#078e84]"
                           }`}
                         >

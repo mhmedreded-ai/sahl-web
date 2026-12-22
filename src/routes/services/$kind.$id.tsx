@@ -170,7 +170,7 @@ function ServiceDetailPage() {
                 <BookOpen className="h-3.5 w-3.5" />
                 مكان مذاكرة
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#12384c] px-3 py-1 text-xs font-bold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#12384c] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c] px-3 py-1 text-xs font-bold text-white">
                 <Star className="h-3 w-3 fill-white" />
                 {spot.rating}
               </span>
@@ -216,7 +216,7 @@ function ServiceDetailPage() {
                 <Ticket className="h-3.5 w-3.5" />
                 عرض طلابي
               </span>
-              <span className="rounded-full bg-[#12384c] px-3 py-1 text-xs font-bold text-white">
+              <span className="rounded-full bg-[#12384c] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c] px-3 py-1 text-xs font-bold text-white">
                 خصم {offer.discount_percent}%
               </span>
             </div>

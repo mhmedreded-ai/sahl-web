@@ -348,7 +348,7 @@ function Index() {
       </section>
 
       {/* Section 4: Signature SAHL Dark Navy Band (HOW SAHL WORKS) */}
-      <section className="bg-[#12384c] py-20 text-white">
+      <section className="bg-[#12384c] py-20 text-white dark:border-y dark:border-[#244b60] dark:bg-[#091f2c]">
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>

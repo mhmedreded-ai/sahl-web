@@ -39,7 +39,9 @@ export function PropertyCard({ property }: { property: Property }) {
           <div className="absolute right-3 top-3 flex items-center gap-1.5">
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold text-white shadow-sm ${
-                isRent ? "bg-[#07998e]" : "bg-[#12384c]"
+                isRent
+                  ? "bg-[#07998e]"
+                  : "bg-[#12384c] dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]"
               }`}
             >
               {isRent ? "للإيجار" : "للبيع"}

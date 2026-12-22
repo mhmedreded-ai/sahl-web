@@ -1,9 +1,22 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import { SahlBrand } from "@/components/SahlBrand";
 import { toast } from "sonner";
-import { Building2, Home, LogOut, Menu, PlusCircle, Shield, Sparkles, User, X } from "lucide-react";
+import {
+  Building2,
+  Home,
+  LogOut,
+  Menu,
+  Moon,
+  PlusCircle,
+  Shield,
+  Sparkles,
+  Sun,
+  User,
+  X,
+} from "lucide-react";
 
 const navLinkBase =
   "flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#536a75] transition-colors hover:bg-[#e9f7f4] hover:text-[#078d83]";
@@ -11,12 +24,13 @@ const navLinkActive = "bg-[#e9f7f4] text-[#078d83] font-semibold";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const isAdmin = user?.is_admin ?? false;
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-[#e9efed] bg-white/95 backdrop-blur-md"
+      className="sticky top-0 z-50 border-b border-[#e9efed] bg-white/95 backdrop-blur-md dark:border-[#244b60] dark:bg-[#0d2b3c]/95"
       dir="rtl"
     >
       <div className="mx-auto flex min-h-[82px] max-w-7xl items-center justify-between gap-4 px-5 py-3 md:px-8">
@@ -62,9 +76,10 @@ export function SiteHeader() {
           {isAdmin && (
             <Link
               to="/admin"
-              className="flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#12384c] transition-colors hover:bg-[#e9f7f4] hover:text-[#078d83]"
+              className="flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#12384c] transition-colors hover:bg-[#e9f7f4] hover:text-[#078d83] dark:text-[#56c9b8] dark:hover:bg-[#18455c]"
               activeProps={{
-                className: "bg-[#12384c] text-white hover:bg-[#12384c] hover:text-white",
+                className:
+                  "bg-[#12384c] text-white hover:bg-[#12384c] hover:text-white dark:bg-[#0d9d91] dark:text-white dark:hover:bg-[#07998e]",
               }}
             >
               <Shield className="h-[17px] w-[17px]" />
@@ -74,6 +89,22 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Light / Dark Mode Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            data-testid="theme-toggle"
+            aria-label={isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
+            title={isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#dce8e5] bg-white text-[#17394b] transition-colors hover:bg-[#e9f7f4] dark:border-[#2f5a71] dark:bg-[#173f55] dark:text-[#56c9b8] dark:hover:bg-[#1f526d]"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 text-[#56c9b8]" />
+            ) : (
+              <Moon className="h-4 w-4 text-[#12384c]" />
+            )}
+          </button>
+
           {user ? (
             <>
               <Link
@@ -116,7 +147,7 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#12384c] px-[18px] py-[11px] text-sm font-semibold text-white transition-colors hover:bg-[#0d2b3c]"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#12384c] px-[18px] py-[11px] text-sm font-semibold text-white transition-colors hover:bg-[#0d2b3c] dark:bg-[#0d9d91] dark:hover:bg-[#07998e]"
             >
               <User className="h-4 w-4" />
               دخول
@@ -207,7 +238,7 @@ export function SiteHeader() {
               <Link
                 to="/auth"
                 onClick={() => setOpen(false)}
-                className="mt-1 flex items-center justify-center gap-2 rounded-[10px] bg-[#12384c] px-4 py-2.5 text-sm font-semibold text-white"
+                className="mt-1 flex items-center justify-center gap-2 rounded-[10px] bg-[#12384c] px-4 py-2.5 text-sm font-semibold text-white dark:bg-[#0d9d91] dark:hover:bg-[#07998e]"
               >
                 <User className="h-4 w-4" />
                 تسجيل الدخول

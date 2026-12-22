@@ -412,9 +412,155 @@ async function runAll() {
     await userCtx.close();
 
     // -----------------------------------------
-    // TEST 9: Runtime errors check
+    // TEST 9: Light / Dark Mode Toggle & WCAG Contrast
     // -----------------------------------------
-    console.log("\n[9/10] فحص أخطاء Console و Page Errors والاستجابات غير المتوقعة");
+    console.log("\n[9/11] اختبار الوضع الداكن (sahl_theme) وفحص التباين اللوني (WCAG >= 4.5:1)");
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(600);
+    const defaultIsDark = await page.evaluate(() =>
+      document.documentElement.classList.contains("dark"),
+    );
+    test("الوضع الافتراضي عند الفتح هو الفاتح (Light)", defaultIsDark === false);
+
+    await page.click('[data-testid="theme-toggle"]');
+    await page.waitForTimeout(400);
+    const darkState = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        hasClass: document.documentElement.classList.contains("dark"),
+        stored: localStorage.getItem("sahl_theme"),
+        bg: style.getPropertyValue("--background").trim().toLowerCase(),
+        card: style.getPropertyValue("--card").trim().toLowerCase(),
+        primary: style.getPropertyValue("--primary").trim().toLowerCase(),
+      };
+    });
+    test(
+      "تفعيل class=dark وحفظ sahl_theme=dark في localStorage",
+      darkState.hasClass && darkState.stored === "dark",
+      JSON.stringify(darkState),
+    );
+    test(
+      "رموز ألوان SAHL الداكنة (#0d2b3c / #12384c / #56c9b8)",
+      darkState.bg === "#0d2b3c" && darkState.card === "#12384c" && darkState.primary === "#56c9b8",
+      JSON.stringify(darkState),
+    );
+
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
+    test(
+      "استمرار الوضع الداكن بعد إعادة تحميل الصفحة (Reload)",
+      await page.evaluate(() => document.documentElement.classList.contains("dark")),
+    );
+
+    const measureContrast = async (selector, bgFallback = "#0d2b3c") =>
+      page.evaluate(
+        ({ sel, fallback }) => {
+          const parseRgb = (str) => {
+            const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+            if (!m) return null;
+            return {
+              r: Number(m[1]),
+              g: Number(m[2]),
+              b: Number(m[3]),
+              a: m[4] ? Number(m[4]) : 1,
+            };
+          };
+          const hexToRgb = (h) => {
+            const clean = h.replace("#", "");
+            return {
+              r: parseInt(clean.slice(0, 2), 16),
+              g: parseInt(clean.slice(2, 4), 16),
+              b: parseInt(clean.slice(4, 6), 16),
+              a: 1,
+            };
+          };
+          const lum = ({ r, g, b }) => {
+            const c = [r, g, b].map((v) => {
+              const s = v / 255;
+              return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+          };
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const fg = parseRgb(getComputedStyle(el).color);
+          let bg = null;
+          let node = el;
+          while (node && node !== document.documentElement.parentElement) {
+            const c = parseRgb(getComputedStyle(node).backgroundColor);
+            if (c && c.a >= 0.85) {
+              bg = c;
+              break;
+            }
+            node = node.parentElement;
+          }
+          if (!bg) bg = hexToRgb(fallback);
+          const l1 = lum(fg);
+          const l2 = lum(bg);
+          const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          return {
+            ratio: Number(ratio.toFixed(2)),
+            fg: getComputedStyle(el).color,
+            bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})`,
+          };
+        },
+        { sel: selector, fallback: bgFallback },
+      );
+
+    const homeH1 = await measureContrast("h1");
+    test(
+      "تباين عنوان الرئيسية في الوضع الداكن >= 4.5:1",
+      Boolean(homeH1 && homeH1.ratio >= 4.5),
+      JSON.stringify(homeH1),
+    );
+    await page.screenshot({ path: "/tmp/e2e-dark-home.png", fullPage: true });
+
+    await page.goto(`${BASE}/properties`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
+    const propsH1 = await measureContrast("h1");
+    test(
+      "تباين عنوان صفحة العقارات في الوضع الداكن >= 4.5:1",
+      Boolean(propsH1 && propsH1.ratio >= 4.5),
+      JSON.stringify(propsH1),
+    );
+
+    await page.goto(`${BASE}/services`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
+    const servicesH1 = await measureContrast("h1");
+    test(
+      "تباين عنوان صفحة الخدمات في الوضع الداكن >= 4.5:1",
+      Boolean(servicesH1 && servicesH1.ratio >= 4.5),
+      JSON.stringify(servicesH1),
+    );
+
+    await page.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(900);
+    const adminH1 = await measureContrast("h1");
+    const adminKpi = await measureContrast("main .grid p.text-3xl", "#12384c");
+    test(
+      "تباين عنوان وبطاقات KPI في لوحة الإدارة الداكنة >= 4.5:1",
+      Boolean(adminH1 && adminH1.ratio >= 4.5 && adminKpi && adminKpi.ratio >= 4.5),
+      JSON.stringify({ adminH1, adminKpi }),
+    );
+    await page.screenshot({ path: "/tmp/e2e-dark-admin.png", fullPage: true });
+
+    // Toggle back to light mode
+    await page.click('[data-testid="theme-toggle"]');
+    await page.waitForTimeout(300);
+    const backLight = await page.evaluate(() => ({
+      hasClass: document.documentElement.classList.contains("dark"),
+      stored: localStorage.getItem("sahl_theme"),
+    }));
+    test(
+      "الرجوع للوضع الفاتح وحفظ sahl_theme=light",
+      !backLight.hasClass && backLight.stored === "light",
+      JSON.stringify(backLight),
+    );
+
+    // -----------------------------------------
+    // TEST 10: Runtime errors check
+    // -----------------------------------------
+    console.log("\n[10/10] فحص أخطاء Console و Page Errors والاستجابات غير المتوقعة");
     test("لا توجد أخطاء في Console", consoleErrors.length === 0, consoleErrors.join(" | "));
     test("لا توجد استثناءات Page Errors", pageErrors.length === 0, pageErrors.join(" | "));
     test(

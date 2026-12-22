@@ -3,7 +3,10 @@ import { SahlBrand } from "@/components/SahlBrand";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#0d2b3c] text-white" dir="rtl">
+    <footer
+      className="bg-[#0d2b3c] text-white dark:border-t dark:border-[#244b60] dark:bg-[#091f2c]"
+      dir="rtl"
+    >
       <div className="mx-auto max-w-7xl px-6 pb-6 pt-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
           <div>

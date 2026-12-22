@@ -107,7 +107,7 @@ export function StudentAssistantWidget() {
           type="button"
           onClick={() => setOpen(true)}
           data-testid="ai-chat-toggle"
-          className="inline-flex items-center gap-2 rounded-full bg-[#07998e] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_32px_rgba(7,153,142,0.35)] transition-transform hover:-translate-y-0.5 hover:bg-[#087e77]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#07998e] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_32px_rgba(7,153,142,0.35)] transition-transform hover:-translate-y-0.5 hover:bg-[#087e77] dark:bg-[#0d9d91] dark:hover:bg-[#07998e]"
         >
           <Sparkles className="h-4 w-4 text-[#d7efea]" />
           <span>مساعد سهل الذكي</span>
@@ -118,7 +118,7 @@ export function StudentAssistantWidget() {
           className="flex h-[540px] w-[min(92vw,390px)] flex-col overflow-hidden rounded-[22px] border border-[#dce8e5] bg-white shadow-[0_22px_60px_rgba(13,43,60,0.22)]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-[#12384c] px-4 py-3.5 text-white">
+          <div className="flex items-center justify-between bg-[#12384c] px-4 py-3.5 text-white dark:border-b dark:border-[#244b60] dark:bg-[#091f2c]">
             <div className="flex items-center gap-2.5">
               <div className="grid h-9 w-9 place-items-center rounded-[12px] bg-[#0d9d91]">
                 <Bot className="h-5 w-5 text-white" />
@@ -175,7 +175,7 @@ export function StudentAssistantWidget() {
                 <div
                   className={`max-w-[92%] whitespace-pre-line rounded-[14px] px-3.5 py-2.5 text-xs leading-6 ${
                     msg.role === "user"
-                      ? "bg-[#12384c] text-white"
+                      ? "bg-[#12384c] text-white dark:bg-[#0d9d91] dark:text-white"
                       : "border border-[#e4eeeb] bg-white text-[#173246]"
                   }`}
                 >

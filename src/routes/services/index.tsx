@@ -360,7 +360,7 @@ function ServicesPage() {
               setEditingOfferId(null);
             }}
             data-testid="services-add-btn"
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#12384c] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d2b3c]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#12384c] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d2b3c] dark:bg-[#0d9d91] dark:hover:bg-[#07998e]"
           >
             <Plus className="h-4 w-4" />
             {showForm ? "إغلاق النموذج" : "إضافة جديدة"}
@@ -888,7 +888,7 @@ function ServicesPage() {
                     <span className="rounded-full bg-[#e6f6f2] px-2.5 py-1 text-xs font-bold text-[#078e84]">
                       {OFFER_CAT_LABEL[o.category]}
                     </span>
-                    <span className="rounded-full bg-[#12384c] px-2.5 py-1 text-xs font-bold text-white">
+                    <span className="rounded-full bg-[#12384c] px-2.5 py-1 text-xs font-bold text-white dark:border dark:border-[#2f5a71] dark:bg-[#091f2c]">
                       خصم {o.discount_percent}%
                     </span>
                   </div>

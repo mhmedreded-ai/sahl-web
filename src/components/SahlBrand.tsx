@@ -24,12 +24,12 @@ export function SahlBrand({ size = "md", variant = "light", showSubtitle = true 
         <span
           className={`flex items-baseline gap-1.5 font-bold tracking-tight ${
             isSm ? "text-lg" : "text-[22px]"
-          } ${isDark ? "text-white" : "text-[#14364a]"}`}
+          } ${isDark ? "text-white" : "text-[#14364a] dark:text-white"}`}
         >
           <span>SAHL</span>
           <span
             className={`font-semibold ${isSm ? "text-xs" : "text-sm"} ${
-              isDark ? "text-[#56c9b8]" : "text-[#07998e]"
+              isDark ? "text-[#56c9b8]" : "text-[#07998e] dark:text-[#56c9b8]"
             }`}
           >
             سهل
@@ -37,7 +37,9 @@ export function SahlBrand({ size = "md", variant = "light", showSubtitle = true 
         </span>
         {showSubtitle && (
           <small
-            className={`text-[11px] font-medium ${isDark ? "text-[#a9bdc4]" : "text-[#7d929b]"}`}
+            className={`text-[11px] font-medium ${
+              isDark ? "text-[#a9bdc4]" : "text-[#7d929b] dark:text-[#a9bdc4]"
+            }`}
           >
             حياتك وسكنك أسهل
           </small>

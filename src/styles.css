@@ -95,22 +95,31 @@
 
 .dark {
   --background: #0d2b3c;
-  --foreground: #f7faf9;
+  --foreground: #f1f7f6;
   --card: #12384c;
-  --card-foreground: #f7faf9;
+  --card-foreground: #f1f7f6;
   --popover: #12384c;
-  --popover-foreground: #f7faf9;
+  --popover-foreground: #f1f7f6;
   --primary: #56c9b8;
   --primary-foreground: #0d2b3c;
-  --secondary: #1b465c;
-  --secondary-foreground: #f7faf9;
-  --muted: #1b465c;
-  --muted-foreground: #b6c9cd;
-  --accent: #1b465c;
+  --secondary: #173f55;
+  --secondary-foreground: #f1f7f6;
+  --muted: #173f55;
+  --muted-foreground: #a9c2cb;
+  --accent: #18455c;
   --accent-foreground: #56c9b8;
-  --border: #365160;
-  --input: #4d7180;
+  --destructive: #f87171;
+  --destructive-foreground: #0d2b3c;
+  --border: #244b60;
+  --input: #2f5a71;
   --ring: #56c9b8;
+
+  /* SAHL Dark Gradients & Shadows */
+  --gradient-sahl-hero: linear-gradient(115deg, #091f2c 0%, #0d2b3c 50%, #12384c 100%);
+  --shadow-sahl-hero: 0 22px 70px rgba(4, 14, 21, 0.55);
+  --shadow-sahl-float: 0 12px 40px rgba(4, 14, 21, 0.45);
+  --shadow-sahl-card: 0 15px 40px rgba(4, 14, 21, 0.35);
+  --shadow-sahl-auth: 0 15px 50px rgba(4, 14, 21, 0.45);
 }
 
 @layer base {
@@ -123,6 +132,9 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
     margin: 0;
     background-color: var(--color-background);
@@ -130,5 +142,115 @@
     font-family: var(--font-sans);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+}
+
+/*
+ * SAHL Dark Mode Utility Remapping
+ * تستخدم :where(.dark) بحيث تتغلب على الألوان الثابتة في الوضع الفاتح مع السماح لأي كلاس dark:* صريح بالأولوية.
+ */
+@layer utilities {
+  /* Surfaces */
+  :where(.dark) .bg-\[\#f7faf9\] {
+    background-color: #0d2b3c;
+  }
+  :where(.dark) .bg-white {
+    background-color: #12384c;
+  }
+  :where(.dark) .bg-white\/95 {
+    background-color: rgba(18, 56, 76, 0.95);
+  }
+  :where(.dark) .bg-\[\#e9f7f4\],
+  :where(.dark) .bg-\[\#e6f6f2\],
+  :where(.dark) .bg-\[\#edf4f2\] {
+    background-color: #18455c;
+  }
+  :where(.dark) .bg-\[\#e9f7f4\]\/50 {
+    background-color: rgba(24, 69, 92, 0.55);
+  }
+  :where(.dark) .bg-\[\#d7efea\] {
+    background-color: #164656;
+  }
+  :where(.dark) .bg-\[\#fff1f0\] {
+    background-color: rgba(180, 35, 24, 0.2);
+  }
+  :where(.dark) .bg-\[\#fff1f0\]\/60 {
+    background-color: rgba(180, 35, 24, 0.16);
+  }
+
+  /* Text */
+  :where(.dark) .text-\[\#17394b\],
+  :where(.dark) .text-\[\#173246\],
+  :where(.dark) .text-\[\#14364a\] {
+    color: #f1f7f6;
+  }
+  :where(.dark) .text-\[\#536a75\],
+  :where(.dark) .text-\[\#617581\] {
+    color: #c4d7dd;
+  }
+  :where(.dark) .text-\[\#6b8089\],
+  :where(.dark) .text-\[\#6e858d\],
+  :where(.dark) .text-\[\#71858d\],
+  :where(.dark) .text-\[\#7b8c93\],
+  :where(.dark) .text-\[\#7d929b\],
+  :where(.dark) .text-\[\#81939a\] {
+    color: #9ebac4;
+  }
+  :where(.dark) .text-\[\#07998e\],
+  :where(.dark) .text-\[\#078d83\],
+  :where(.dark) .text-\[\#078e84\] {
+    color: #56c9b8;
+  }
+  :where(.dark) .text-\[\#b42318\] {
+    color: #fda4af;
+  }
+  :where(.dark) .placeholder\:text-\[\#7d929b\]::placeholder {
+    color: #88a8b4;
+  }
+
+  /* Borders & Dividers */
+  :where(.dark) .border-\[\#e4eeeb\],
+  :where(.dark) .border-\[\#e9efed\] {
+    border-color: #244b60;
+  }
+  :where(.dark) .border-\[\#dce8e5\],
+  :where(.dark) .border-\[\#dce7e4\],
+  :where(.dark) .border-\[\#d7efea\] {
+    border-color: #2f5a71;
+  }
+  :where(.dark) .border-\[\#fecdca\] {
+    border-color: #8b2c32;
+  }
+  :where(.dark) .divide-\[\#e4eeeb\] > :not(:last-child) {
+    border-color: #244b60;
+  }
+
+  /* Hover & Focus states */
+  :where(.dark) .hover\:bg-\[\#e9f7f4\]:hover,
+  :where(.dark) .hover\:bg-\[\#d7efea\]:hover {
+    background-color: #1d5069;
+  }
+  :where(.dark) .hover\:bg-\[\#e9f7f4\]\/50:hover {
+    background-color: rgba(29, 80, 105, 0.6);
+  }
+  :where(.dark) .hover\:bg-\[\#f7faf9\]\/60:hover {
+    background-color: rgba(24, 69, 92, 0.55);
+  }
+  :where(.dark) .hover\:bg-\[\#fff1f0\]:hover {
+    background-color: rgba(180, 35, 24, 0.3);
+  }
+  :where(.dark) .focus\:bg-white:focus {
+    background-color: #0d2b3c;
+  }
+  :where(.dark) .hover\:text-\[\#078d83\]:hover,
+  :where(.dark) .hover\:text-\[\#07998e\]:hover,
+  :where(.dark) .group:hover .group-hover\:text-\[\#07998e\] {
+    color: #56c9b8;
+  }
+  :where(.dark) .hover\:text-\[\#17394b\]:hover {
+    color: #ffffff;
   }
 }
